@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+bundle_id="$1"
+QUIT_TIMEOUT_TENTHS=100
+
+for _ in $(seq "$QUIT_TIMEOUT_TENTHS"); do
+	if ! pgrep -xq Vocal && [ -z "$(lsappinfo find bundleid="$bundle_id")" ]; then exit 0; fi
+	sleep 0.1
+done
+echo "Vocal did not quit within $((QUIT_TIMEOUT_TENTHS / 10)) s" >&2
+exit 1
