@@ -1,9 +1,14 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+}
+
+val releaseKey = providers.gradleProperty("releaseKey").map { path ->
+    Properties().apply { file(path).inputStream().use(::load) }
 }
 
 android {
@@ -16,6 +21,16 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         ndk { abiFilters += listOf("arm64-v8a") }
+    }
+    if (releaseKey.isPresent) {
+        val key = releaseKey.get()
+        signingConfigs.create("release") {
+            storeFile = file(key.getValue("storeFile"))
+            storePassword = key.getValue("storePassword") as String
+            keyAlias = key.getValue("keyAlias") as String
+            keyPassword = key.getValue("storePassword") as String
+        }
+        buildTypes.getByName("release") { signingConfig = signingConfigs.getByName("release") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())

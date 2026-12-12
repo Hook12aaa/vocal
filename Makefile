@@ -6,9 +6,12 @@ INSTALLED_APP = /Applications/Vocal.app
 ANDROID_JAVA_HOME ?= /Applications/Android Studio.app/Contents/jbr/Contents/Home
 ANDROID_SDK = $(or $(ANDROID_HOME),$(HOME)/Library/Android/sdk)
 ANDROID_ENV = env -u CC -u LD JAVA_HOME="$(ANDROID_JAVA_HOME)"
+ANDROID_RELEASE_KEY ?= $(HOME)/.vocal-release/key.properties
+RELEASE = build/release
+RELEASE_SOURCE = /private/tmp/vocal-release
 ADB ?= $(ANDROID_SDK)/platform-tools/adb
 
-.PHONY: test app run install quit clean check check-tests check-render-tests android-test android-app android-install android-deps
+.PHONY: test app run install quit clean check check-tests check-render-tests android-test android-app android-install android-deps release release-mac release-android
 
 test:
 	cd Packages/VocalKit && env -u CC -u LD swift test
@@ -62,3 +65,21 @@ android-app: android-deps
 
 android-install: android-app
 	$(ADB) install -r android/app/build/outputs/apk/debug/app-debug.apk
+
+release: release-mac release-android
+
+release-mac: Signing.xcconfig
+	rm -rf $(RELEASE_SOURCE) $(RELEASE)/dmg $(RELEASE)/Vocal.dmg
+	git clone --quiet . $(RELEASE_SOURCE)
+	cp Signing.xcconfig $(RELEASE_SOURCE)/
+	$(MAKE) -C $(RELEASE_SOURCE) app XCODEBUILD_FLAGS=DEPLOYMENT_POSTPROCESSING=YES
+	mkdir -p $(RELEASE)/dmg
+	ditto $(RELEASE_SOURCE)/$(APP) $(RELEASE)/dmg/Vocal.app
+	ln -s /Applications $(RELEASE)/dmg/Applications
+	hdiutil create -quiet -volname Vocal -srcfolder $(RELEASE)/dmg -format UDZO $(RELEASE)/Vocal.dmg
+	rm -rf $(RELEASE_SOURCE) $(RELEASE)/dmg
+
+release-android: android-deps
+	cd android && $(ANDROID_ENV) ./gradlew :app:assembleRelease -PreleaseKey="$(ANDROID_RELEASE_KEY)"
+	mkdir -p $(RELEASE)
+	cp android/app/build/outputs/apk/release/app-release.apk $(RELEASE)/Vocal.apk

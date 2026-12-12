@@ -28,85 +28,33 @@ I wanted it to feel like an object, not a settings page, so the recorder is a ti
 
 ---
 
-## Install on a Mac
+## Install
 
-You need a Mac with Apple Silicon running macOS 14 (Sonoma) or later, Xcode, and [Homebrew](https://brew.sh). Vocal is built from source.
+| | Download | Needs |
+| --- | --- | --- |
+| **Mac** | [**Vocal.dmg**](https://github.com/Hook12aaa/vocal/releases/latest/download/Vocal.dmg) | Apple Silicon, macOS 14 (Sonoma) or later |
+| **Android** | [**Vocal.apk**](https://github.com/Hook12aaa/vocal/releases/latest/download/Vocal.apk) | Android 13 or later |
 
-**1. Get the code and the one build tool it needs.**
+Both download the speech model the first time you open them, so do that on Wi-Fi.
 
-```sh
-brew install xcodegen
-git clone https://github.com/Hook12aaa/vocal.git
-cd vocal
-```
+### Mac
 
-**2. Make a signing certificate (once).**
+1. Open `Vocal.dmg` and drag **Vocal** into **Applications**.
+2. Open Vocal. Your Mac will say it can't verify it. Click **Done**.
+3. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Vocal. You only do this once.
+4. A window called **Let's set up Vocal** asks for two things: **Allow microphone** and **Allow typing**. That's it.
 
-Vocal types for you, which needs Accessibility permission. macOS ties that permission to the app's signature, so every build has to be signed the same way or you'd be asked again after every rebuild. A free self-signed certificate does the job:
+Why the warning? Apple charges $99 a year to have apps checked, and I haven't paid it. If you'd rather not take my word for it, the code is all here and you can [build it yourself](#build-it-yourself).
 
-1. Open **Keychain Access**, then from the menu choose **Keychain Access → Certificate Assistant → Create a Certificate**.
-2. Name it `Vocal Local Signing`.
-3. Set **Identity Type** to **Self Signed Root** and **Certificate Type** to **Code Signing**.
-4. Click **Create**.
+To have Vocal open when you log in, add it in **System Settings → General → Login Items**.
 
-<details>
-<summary>Got an Apple developer account? Use that instead.</summary>
+### Android
 
-Run `make Signing.xcconfig` to create the file, then edit it:
+1. Open `Vocal.apk` on your phone. If Android asks, allow your browser to install apps.
+2. Open **Vocal** and follow setup. It asks for the microphone, then takes you to **Accessibility** to turn Vocal on, then asks to stay awake in the background.
+3. If Android says the setting is restricted, go to **Settings → Apps → Vocal**, tap **⋮**, then **Allow restricted settings**. Android does this to any app that needs Accessibility and didn't come from the Play Store. Setup shows you where it is.
 
-```
-CODE_SIGN_STYLE = Automatic
-CODE_SIGN_IDENTITY = Apple Development
-DEVELOPMENT_TEAM = <your 10-character Team ID>
-```
-
-Your Team ID is in Xcode, under **Settings → Accounts**. `security find-identity -v -p codesigning` lists the identities your Mac can sign with.
-
-</details>
-
-**3. Build and install.**
-
-```sh
-make install
-```
-
-This builds Vocal, copies it to `/Applications`, adds it to your login items and opens it.
-
-**4. Set it up.**
-
-A window called **Let's set up Vocal** downloads the speech model and asks for two things: **Allow microphone** and **Allow typing**. That's it. You can close the window early and the download carries on.
-
-Click the deck at the bottom of your screen, or press **⌥ Space**, to start. Click again to stop.
-
-To update later, `git pull` and run `make install` again. Your permissions stay, because the signature is the same.
-
-<details>
-<summary>Other make targets</summary>
-
-| Command | What it does |
-| --- | --- |
-| `make run` | Builds into `build/DerivedData`, quits any running Vocal and opens the new build, without installing it. |
-| `make app` | Generates the Xcode project and builds, without opening anything. |
-| `make clean` | Removes the build output, the generated Xcode project, and the generated `App/Info.plist` and `App/Vocal.entitlements`. |
-
-[CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
-
-</details>
-
----
-
-## Install on Android
-
-I built and tested the Android version on a Samsung Galaxy foldable. You need [Android Studio](https://developer.android.com/studio) installed on your Mac (the build uses its Java and Android SDK) and a phone running Android 13 or later.
-
-1. On the phone, turn on **Developer options → USB debugging** and plug it into your Mac.
-2. In your clone of this repository, run:
-
-   ```sh
-   make android-install
-   ```
-
-3. Open **Vocal** on the phone and follow setup. It takes you to **Accessibility** to turn Vocal on, and downloads the speech model, about 670 MB. It waits for Wi-Fi unless you tell it mobile data is fine.
+The model is about 670 MB. It waits for Wi-Fi unless you tell it mobile data is fine.
 
 Now tap into any text field. The reel eases in above the keyboard. Tap it, speak, tap again.
 
@@ -167,6 +115,82 @@ tools/                Blender scripts for the deck, the icon and the reel
 scripts/              The no-comments check and build helpers
 docs/                 Design notes, specs, and the pictures in this README
 ```
+
+---
+
+## Build it yourself
+
+### Build the Mac app
+
+You need a Mac with Apple Silicon running macOS 14 (Sonoma) or later, Xcode, and [Homebrew](https://brew.sh).
+
+**1. Get the code and the one build tool it needs.**
+
+```sh
+brew install xcodegen
+git clone https://github.com/Hook12aaa/vocal.git
+cd vocal
+```
+
+**2. Make a signing certificate (once).**
+
+Vocal types for you, which needs Accessibility permission. macOS ties that permission to the app's signature, so every build has to be signed the same way or you'd be asked again after every rebuild. A free self-signed certificate does the job:
+
+1. Open **Keychain Access**, then from the menu choose **Keychain Access → Certificate Assistant → Create a Certificate**.
+2. Name it `Vocal Local Signing`.
+3. Set **Identity Type** to **Self Signed Root** and **Certificate Type** to **Code Signing**.
+4. Click **Create**.
+
+<details>
+<summary>Got an Apple developer account? Use that instead.</summary>
+
+Run `make Signing.xcconfig` to create the file, then edit it:
+
+```
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development
+DEVELOPMENT_TEAM = <your 10-character Team ID>
+```
+
+Your Team ID is in Xcode, under **Settings → Accounts**. `security find-identity -v -p codesigning` lists the identities your Mac can sign with.
+
+</details>
+
+**3. Build and install.**
+
+```sh
+make install
+```
+
+This builds Vocal, copies it to `/Applications`, adds it to your login items and opens it.
+
+To update later, `git pull` and run `make install` again. Your permissions stay, because the signature is the same.
+
+<details>
+<summary>Other make targets</summary>
+
+| Command | What it does |
+| --- | --- |
+| `make run` | Builds into `build/DerivedData`, quits any running Vocal and opens the new build, without installing it. |
+| `make app` | Generates the Xcode project and builds, without opening anything. |
+| `make clean` | Removes the build output, the generated Xcode project, and the generated `App/Info.plist` and `App/Vocal.entitlements`. |
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
+
+</details>
+
+### Build the Android app
+
+I built and tested the Android version on a Samsung Galaxy foldable. You need [Android Studio](https://developer.android.com/studio) installed on your Mac (the build uses its Java and Android SDK) and a phone running Android 13 or later.
+
+1. On the phone, turn on **Developer options → USB debugging** and plug it into your Mac.
+2. In your clone of this repository, run:
+
+   ```sh
+   make android-install
+   ```
+
+Then open Vocal and follow setup, as above. If you already have the downloaded version, uninstall it first: the two are signed differently, so Android won't swap one for the other.
 
 ---
 

@@ -36,6 +36,14 @@ Read `docs/design.md` before changing behaviour.
 | `make android-app` | Builds the debug APK, `android/app/build/outputs/apk/debug/app-debug.apk`. |
 | `make android-install` | Builds the APK and installs it with `adb` on a phone connected over USB with USB debugging on. |
 
+## Releases
+
+`make release` puts `Vocal.dmg` and `Vocal.apk` in `build/release`. Commit first: the Mac app is built from a clean clone of the current commit in `/private/tmp`, so the download carries no path from your machine.
+
+- The version is `MARKETING_VERSION` in `project.yml` and `versionName` in `android/app/build.gradle.kts`. Raise `versionCode` too, or Android refuses the update.
+- The APK is signed with the key described in `~/.vocal-release/key.properties` (`storeFile`, `storePassword`, `keyAlias`), or the file named by `ANDROID_RELEASE_KEY`. Every release needs the same key, or Android refuses the update.
+- The Mac app is signed with the identity in `Signing.xcconfig`. Keep it the same between releases, or people have to allow typing again. It is not notarised.
+
 ## Before you open a pull request
 
 ```sh
